@@ -44,9 +44,9 @@ h1{font-family:var(--f-disp);font-size:23px;font-weight:800;margin:0;letter-spac
 .menu{display:flex;gap:6px}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;font-weight:600;min-height:40px}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
-.btn.big,.menu .btn,.sheet>.btn{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 90%,#fff),color-mix(in srgb,var(--surface) 90%,#000));box-shadow:0 3px 0 color-mix(in srgb,var(--line) 70%,#000),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.big,.menu .btn,.sheet>.btn,.afkbox .btn:not(.primary),.sheet .row .btn:not(.primary),.sheet .stack .btn:not(.primary),.btn[data-sit],.btn[data-rm]{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 90%,#fff),color-mix(in srgb,var(--surface) 90%,#000));box-shadow:0 3px 0 color-mix(in srgb,var(--line) 70%,#000),inset 0 1px 0 rgba(255,255,255,.35)}
 .btn.primary,.btn.primary.big{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 65%,#fff) 0%,var(--accent) 48%,color-mix(in srgb,var(--accent) 80%,#000) 100%);box-shadow:0 5px 0 color-mix(in srgb,var(--accent) 55%,#000),0 8px 14px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.55);text-shadow:0 1px 0 rgba(255,255,255,.3)}
-.btn.big:active:not([disabled]),.menu .btn:active:not([disabled]),.sheet>.btn:active:not([disabled]){transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--line) 70%,#000)}
+.btn.big:active:not([disabled]),.menu .btn:active:not([disabled]),.sheet>.btn:active:not([disabled]),.afkbox .btn:not(.primary):active:not([disabled]),.sheet .row .btn:not(.primary):active:not([disabled]),.sheet .stack .btn:not(.primary):active:not([disabled]),.btn[data-sit]:active:not([disabled]),.btn[data-rm]:active:not([disabled]){transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--line) 70%,#000)}
 .btn.primary:active:not([disabled]){transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--accent) 55%,#000),inset 0 2px 0 rgba(255,255,255,.55)}
 .btn[disabled]{box-shadow:none}
 /* Pilotta Plus: the lock sits on the category tab (its items stay locked without a lock of their own) */
@@ -98,6 +98,8 @@ html .ov.page .sheet.home .btn:not(.primary):active{transform:translateY(3px);bo
 .htabs button{border:0;border-radius:14px;background:transparent;color:#d8e8dd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 12px var(--f-body);cursor:pointer;min-width:0}
 .htabs button[aria-current]{background:rgba(229,168,35,.18);color:#f6d77a;font-weight:700}
 body.page .htabs{display:grid}.ov.page{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+/* play with friends (the menu, and the table) has its own Back/Leave button: no bottom menu there */
+body.page:has(#fBack,#lBack) .htabs{display:none}body.page:has(#fBack,#lBack) .ov.page{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 @keyframes sx{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
 @keyframes sxf{from{opacity:0}to{opacity:1}}
 .ov.page .sheet.sx{animation:sx .45s cubic-bezier(.2,.8,.2,1)}
@@ -5125,8 +5127,8 @@ function mpLobby(name,onStart,back){
           }).join(' · ')+'</p>' : '')
         +'<p class="hint">Μπορείς να ξεκινήσεις όποτε θέλεις. Όσοι δεν έχουν διαλέξει θέση μπαίνουν σε τυχαία θέση και οι κενές θέσεις παίρνουν bots.</p>'
         +(!MP.nearby && (ONLINE.on || MP.code) ? '<h3 style="margin:14px 0 4px">Κάλεσε φίλους</h3><div class="row">'
-          +(ONLINE.on ? '<button class="btn" id="lInv" type="button">Online <span class="fon"><i></i><b>'+FRON.n+'</b></span></button>' : '')
-          +(MP.code ? '<button class="btn" id="lSh" type="button">Στείλε σύνδεσμο</button>' : '')+'</div>' : '')
+          +(ONLINE.on ? '<button class="btn big" id="lInv" type="button">Online <span class="fon"><i></i><b>'+FRON.n+'</b></span></button>' : '')
+          +(MP.code ? '<button class="btn big" id="lSh" type="button">Στείλε σύνδεσμο</button>' : '')+'</div>' : '')
         +(!MP.nearby && ONLINE.on ? srchHTML() : '')
         +'<div class="row"><button class="btn" id="lBack" type="button">Φύγε</button><button class="btn primary" id="lGo" type="button">Ξεκίνα</button></div>';
     } else {
