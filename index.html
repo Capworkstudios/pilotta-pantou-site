@@ -5507,8 +5507,25 @@ function rtcStop(){
   var bar=$('#vc'); if(bar) bar.hidden=true;
 }
 
+/* App Links: the app was opened by a tap on https://pilottapantou.com/#join=CODE or #friend=NAME. Cold start: the launch URL; app already open: the appUrlOpen event.
+   Both give the same #hash the web page would have, so the rest of main() handles it as before. */
+function appPlugin(){ try{ var C=window.Capacitor; if(!(C && C.isNativePlatform && C.isNativePlatform())) return null; return (C.Plugins && C.Plugins.App) || (C.registerPlugin ? C.registerPlugin('App') : null); }catch(e){ return null; } }
+function urlHash(u){ try{ u=String(u||''); if(!/^https:\/\/(www\.)?pilottapantou\.com\//.test(u)) return ''; var i=u.indexOf('#'); return i<0?'':u.slice(i); }catch(e){ return ''; } }
+async function launchHash(){
+  try{ var A=appPlugin(); if(!A || !A.getLaunchUrl) return ''; var r=await A.getLaunchUrl(); var u=r&&r.url; if(!u) return '';
+    var seen=''; try{ seen=sessionStorage.getItem('pil.lu')||''; }catch(e){}
+    if(seen===u) return '';   /* this launch link was already used (the page was reloaded afterwards) */
+    try{ sessionStorage.setItem('pil.lu',u); }catch(e){}
+    return urlHash(u); }catch(e){ return ''; }
+}
+(function(){ try{ var A=appPlugin(); if(!A || !A.addListener) return;
+  A.addListener('appUrlOpen',function(e){ var h=urlHash(e&&e.url); if(!h) return;
+    /* the app was already open: keep the link and restart the page, the same path as a link opened on the web */
+    try{ sessionStorage.setItem('pil.hash',h); }catch(x){} location.reload(); });
+}catch(e){} })();
 async function main(){
   var resumed=load(), mode;
+  var __lh=await launchHash(); try{ var __sh=sessionStorage.getItem('pil.hash'); if(__sh){ sessionStorage.removeItem('pil.hash'); __lh=__sh; } }catch(e){}
   var go=store.get('pil.go');
   if(AUTO && !window.__MPMODE){ var ta=parseInt(store.get('pil.target'),10); if(validTarget(ta)) G.target=ta; mode='new'; }
   else if(go){ store.del('pil.go'); var t=parseInt(store.get('pil.target'),10); if(validTarget(t)) G.target=t; mode='new'; }
@@ -5519,8 +5536,8 @@ async function main(){
       var home=function(){ showHome(false,resumed,function(){ res('resume'); },onNew); };
       home();
       /* a friend's link, https://pilottapantou.com/#join=CODE: same path as an in-app invite */
-      var fm=/^#friend=([^&]{1,60})(?:&k=([A-Za-z0-9]{16,40}))?$/.exec(location.hash||''); if(fm){ var fnm=''; try{ fnm=decodeURIComponent(fm[1]); }catch(e){} if(acctNameOk(fnm)){ store.set('pil.frInv',fnm); if(fm[2]) store.set('pil.frTok',fm[2]); else store.del('pil.frTok'); store.set('pil.goMode','friend'); } try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
-      var jm=/^#join=([A-Za-z0-9]{4})$/.exec(location.hash||''); if(jm){ store.set('pil.invCode',jm[1].toUpperCase()); store.set('pil.goMode','invite'); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
+      var fm=/^#friend=([^&]{1,60})(?:&k=([A-Za-z0-9]{16,40}))?$/.exec(location.hash||__lh); if(fm){ var fnm=''; try{ fnm=decodeURIComponent(fm[1]); }catch(e){} if(acctNameOk(fnm)){ store.set('pil.frInv',fnm); if(fm[2]) store.set('pil.frTok',fm[2]); else store.del('pil.frTok'); store.set('pil.goMode','friend'); } try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
+      var jm=/^#join=([A-Za-z0-9]{4})$/.exec(location.hash||__lh); if(jm){ store.set('pil.invCode',jm[1].toUpperCase()); store.set('pil.goMode','invite'); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
       var gm=store.get('pil.goMode'); if(gm) store.del('pil.goMode');
       if(gm==='quick') acctGate('online',function(){ showQuick(home,onNew); },home);
       else if(gm==='friends') acctGate('online',function(){ showFriends(home,onNew); },home);

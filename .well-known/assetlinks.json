@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.pilotta.pantou",
+      "sha256_cert_fingerprints": [
+        "7D:E4:B2:ED:70:82:E3:01:F7:32:79:BB:ED:BB:3A:5D:CA:A1:26:8C:96:BC:63:BB:3F:E2:10:9E:61:56:61:B3",
+        "D9:B8:88:B8:D0:B2:A5:CD:61:4E:89:B8:4C:B3:59:F0:AD:82:E1:F5:50:10:B8:1D:50:7F:58:63:2C:36:F2:18"
+      ]
+    }
+  }
+]
