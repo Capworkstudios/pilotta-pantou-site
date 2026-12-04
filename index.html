@@ -4613,9 +4613,10 @@ function csApply(){
 }
 function mpClientShow(S){
   var rvEl=$('#reveal');
-  if(S.rv && S.rv.vis){
+  /* like on the host, the text stays (hidden) after the reveal closes, so the «Δηλώσεις» button lasts until the next round */
+  if(S.rv){
     G.contest={winner:S.rv.w}; G.rev=S.rv.rev; G.decl=S.rv.dl; G.revealNote=S.rv.note;
-    csApply(); var h=revealHTML(S.rv.note); rvEl.innerHTML=h; rvEl.hidden=!h;
+    csApply(); var h=revealHTML(S.rv.note); rvEl.innerHTML=h; rvEl.hidden=!h || !S.rv.vis;
   } else { rvEl.hidden=true; rvEl.innerHTML=''; }
   /* render() ran before this, so the «Δηλώσεις» button must follow the new reveal text here (otherwise it stays hidden until the next state arrives) */
   var bd=$('#btnDecl'); if(bd) bd.hidden=!rvEl.innerHTML.trim();
