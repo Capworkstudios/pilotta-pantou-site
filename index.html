@@ -3162,7 +3162,7 @@ function showAvatars(back){
     +'</div><div class="stack"><button class="btn" id="aBk" type="button">Πίσω</button></div>',function(sh){
     catBind(sh,catOf('av',AV));
     lpPreview(sh,'[data-av]',function(bt){ return '<div class="pv" style="border-radius:50%">'+avSvg(bt.dataset.av)+'</div>'; });
-    sh.querySelectorAll('[data-av]').forEach(function(bt){ bt.addEventListener('click',function(){ AV=bt.dataset.av; store.set('pil.av',AV); sh.querySelectorAll('[data-av]').forEach(function(o){ o.classList.toggle('primary',o===bt); }); }); });
+    sh.querySelectorAll('[data-av]').forEach(function(bt){ bt.addEventListener('click',function(){ AV=bt.dataset.av; store.set('pil.av',AV); avSync(); sh.querySelectorAll('[data-av]').forEach(function(o){ o.classList.toggle('primary',o===bt); }); }); });
     sh.querySelector('#aBk').addEventListener('click',back);
   });
 }
@@ -3331,6 +3331,15 @@ function prefsPush(){
   clearTimeout(PREFT);
   PREFT=setTimeout(async function(){ try{ if(!(typeof loggedIn==='function' && loggedIn())) return; var T=acctT(); await T.init(); var o=prefsLocal(); if(JSON.stringify(o)===JSON.stringify(PREFC||{})) return; await T.set('users/'+ACCT.user.uid+'/prefs',Object.keys(o).length?o:null); PREFC=o; }catch(e){} },1500);
 }
+/* the avatar is also kept in the public profile (users/UID/profile/av), because friends and the profile page read it from there; before this it was only written at sign-up, so friends saw the crown. Runs only after the account settings check (PREFOK), so a fresh install never overwrites it with the default. */
+async function avSync(){
+  try{
+    if(!(typeof loggedIn==='function' && loggedIn()) || !PREFOK || !AVS[AV]) return;
+    var T=acctT(), uid=ACCT.user.uid; await T.init();
+    var pr=await T.get('users/'+uid+'/profile').catch(function(){ return null; });
+    if(pr && pr.username && pr.av!==AV) await T.set('users/'+uid+'/profile/av',AV);
+  }catch(e){}
+}
 async function prefsSync(){
   try{
     if(!(typeof loggedIn==='function' && loggedIn())) return;
@@ -3348,6 +3357,7 @@ async function prefsSync(){
     PREFOK=true; PREFC=cl;
     if(!ct && !lt){ var dn=Object.keys(PREFD).some(function(kk){ return !prefsIsDef(kk,store.get(kk)); }); if(dn){ try{ Storage.prototype.setItem.call(localStorage,'pil.prefT',String(Date.now())); }catch(e){} } }
     var now=prefsLocal(); if(JSON.stringify(cl)!==JSON.stringify(now) && prefsT()>=ct) prefsPush();
+    avSync();
   }catch(e){}
   finally{ try{ if(window.__pfHide) window.__pfHide(); }catch(e){} }
 }
