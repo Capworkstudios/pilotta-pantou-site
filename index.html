@@ -4182,7 +4182,10 @@ function seasonOn(k){
   var v=(typeof SEASONSRV==='object'&&SEASONSRV)?SEASONSRV[k]:null; if(v && typeof v==='object'){ if(v.on===false) return false; var t=new Date(), iso=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2); if(v.from && v.to) return iso>=v.from && iso<=v.to; if(v.on===true) return true; }
   return seasonDev(k);
 }
-function seasonApply(){ var on=seasonOn('xmas'); document.documentElement.classList.toggle('xm-hat',on); document.documentElement.classList.toggle('xm-on',on); if(typeof snowSync==='function') snowSync(); }
+function seasonApply(){ var on=seasonOn('xmas'); document.documentElement.classList.toggle('xm-hat',on); document.documentElement.classList.toggle('xm-on',on);
+  /* the saved table/background/card-back are re-applied now that the season is known: at start the Christmas ones were treated as locked (SEASON not defined yet) and the standard look was shown until the next refresh */
+  try{ setFelt(store.get('pil.felt')||FELT); setPbg(store.get('pil.pbg')||PBG); setBack(store.get('pil.back')||BACK); }catch(e){}
+  if(typeof snowSync==='function') snowSync(); }
 function snowSync(){
   var on=seasonOn('xmas') && PBG==='xm_village' && ANIM, el=document.getElementById('snow');
   try{ if(matchMedia('(prefers-reduced-motion:reduce)').matches) on=false; }catch(e){}
