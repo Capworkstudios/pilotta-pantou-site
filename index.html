@@ -1,4 +1,5 @@
 <!doctype html><html lang="el"><head><meta charset="utf-8">
+<style>html.pf-boot{visibility:hidden;background:#e8eee7}@media (prefers-color-scheme:dark){html.pf-boot:not([data-theme="light"]){background:#0d1511}}</style><script>/* a saved (non-standard) table, background or card back: the page stays hidden until the main script has applied it, so the standard look is never painted first (the big script at the end of the page can take seconds on a slow phone). Shown at the latest after 3 s, so a failure can never leave a blank screen. */(function(){try{var f=localStorage.getItem('pil.felt'),p=localStorage.getItem('pil.pbg'),b=localStorage.getItem('pil.back');if((f&&f!=='green')||(p&&p!=='plain')||(b&&b!=='classic')){var d=document.documentElement,t=setTimeout(function(){d.classList.remove('pf-boot')},3000);d.classList.add('pf-boot');window.__pfReveal=function(){clearTimeout(t);d.classList.remove('pf-boot');};}}catch(e){}})();</script>
 <meta name="google-adsense-account" content="ca-pub-5722074214491255"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b5a45"><meta name="color-scheme" content="light dark"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Πιλόττα Παντού"><style>*,*::before,*::after{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0}
 /* "Play in the app" bar: only on an invite link opened in an Android browser (see appBar) */
 #appBar{position:fixed;top:0;left:0;right:0;z-index:80;display:flex;align-items:center;gap:8px;padding:7px 10px;padding-top:calc(7px + env(safe-area-inset-top,0px));background:var(--surface);color:var(--ink);border-bottom:1px solid var(--line);font-size:13px;line-height:1.2}
@@ -12,7 +13,7 @@ body.hasAppBar .ov{top:48px}
 <title>Πιλόττα Παντού</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Commissioner:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Commissioner:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Commissioner:wght@400;500;600;700&display=swap"></noscript>
 <style>
 /* Layout: one phone-width column. Header and scores, felt table with the three other players, your hand, then a single action panel. */
 :root{
@@ -4185,7 +4186,8 @@ function seasonOn(k){
 function seasonApply(){ var on=seasonOn('xmas'); document.documentElement.classList.toggle('xm-hat',on); document.documentElement.classList.toggle('xm-on',on);
   /* the saved table/background/card-back are re-applied now that the season is known: at start the Christmas ones were treated as locked (SEASON not defined yet) and the standard look was shown until the next refresh */
   try{ setFelt(store.get('pil.felt')||FELT); setPbg(store.get('pil.pbg')||PBG); setBack(store.get('pil.back')||BACK); }catch(e){}
-  if(typeof snowSync==='function') snowSync(); }
+  if(typeof snowSync==='function') snowSync();
+  if(window.__pfReveal) window.__pfReveal(); }   /* the saved look is on: show the page (see the pf-boot script at the top) */
 function snowSync(){
   var on=seasonOn('xmas') && PBG==='xm_village' && ANIM, el=document.getElementById('snow');
   try{ if(matchMedia('(prefers-reduced-motion:reduce)').matches) on=false; }catch(e){}
