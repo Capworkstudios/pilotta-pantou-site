@@ -4220,6 +4220,21 @@ function tsFx(host,style,aceEl,withSound){
   if(withSound!==false) tsSound(style);
   if(!ANIM) return;
   var ar=aceEl ? aceEl.getBoundingClientRect() : null;
+  /* the game redraws the centre (render) right after the cut, so the Ace element we were given is gone by the time the effects hit it: find it again by its id */
+  var aceId=(aceEl && aceEl.dataset) ? aceEl.dataset.id : null;
+  function A(){ if(aceEl && aceEl.isConnected) return aceEl; return aceId ? host.querySelector('.card[data-id="'+aceId+'"]') : null; }
+  /* In the game the centre is redrawn many times while the effect plays (every redraw restarts the card), so the effect runs on a copy of the Ace that lives in the effects layer, and the real card stays hidden meanwhile. In the preview there is no redraw and the card is animated directly. */
+  var hid=null;
+  function aceFx(cls,hideMs){
+    var a=A(); if(!a) return;
+    if(!aceId){ a.classList.remove(cls); void a.offsetWidth; a.classList.add(cls); return; }
+    var gr=a.getBoundingClientRect(), cs=getComputedStyle(a), g=a.cloneNode(true);
+    g.removeAttribute('data-id'); g.classList.add('tsGhost');
+    g.style.cssText='position:absolute;margin:0;z-index:2;left:'+(gr.left-hr.left)+'px;top:'+(gr.top-hr.top)+'px;width:'+gr.width+'px;height:'+gr.height+'px;font-size:'+cs.fontSize+';';
+    L.appendChild(g); void g.offsetWidth; g.classList.add(cls); /* added after the first paint of the copy, so that the burn fades in like in the preview */
+    if(!hid){ hid=document.createElement('style'); hid.textContent='#center .card[data-id="'+aceId+'"]{visibility:hidden}'; document.head.appendChild(hid);
+      setTimeout(function(){ if(hid){ hid.remove(); hid=null; } },hideMs); }
+  }
   var ax=ar ? ar.left+ar.width/2-hr.left : hr.width*.3, ay=ar ? ar.top+ar.height/2-hr.top : hr.height/2, cx=hr.width/2, cy=hr.height/2;
   var u=Math.round(Math.max(30,Math.min(68,hr.width*.17))), K=u/68;
   var L=document.createElement('div'); L.className='tsl'; host.appendChild(L);
@@ -4228,14 +4243,14 @@ function tsFx(host,style,aceEl,withSound){
   function shake(){ host.classList.remove('tsq'); void host.offsetWidth; host.classList.add('tsq'); }
   if(style==='shoe'){
     add('<span style="display:inline-block;transform:scaleX(-1)">👞</span>','tsb tsShoe','left:'+(ax-u/2)+'px;top:'+(ay-u/2)+'px;font-size:'+u+'px;--k:'+K);
-    later(function(){ shake(); if(aceEl){ aceEl.classList.remove('tsFlat'); void aceEl.offsetWidth; aceEl.classList.add('tsFlat'); } },520);
+    later(function(){ shake(); aceFx('tsFlat',1100); },520);
   } else if(style==='bolt'){
     var W=hr.width, H=hr.height, pts=[[Math.min(W-10,ax+W*.12),0]], n=5;
     for(var i=1;i<n;i++){ var f=i/n; pts.push([pts[0][0]+(ax-pts[0][0])*f+(i%2?-1:1)*W*.04*(1-f*.5), ay*f]); }
     pts.push([ax,ay]); var ps=pts.map(function(q){ return q[0].toFixed(1)+','+q[1].toFixed(1); }).join(' ');
     L.insertAdjacentHTML('beforeend','<svg class="tsb tsBolt" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><polyline points="'+ps+'" fill="none" stroke="#9ad1ff" stroke-width="'+(7*K)+'" stroke-linejoin="round" opacity=".5"/><polyline points="'+ps+'" fill="none" stroke="#fff" stroke-width="'+(3*K)+'" stroke-linejoin="round"/></svg>');
     add('','tsFlash'); shake();
-    later(function(){ if(aceEl) aceEl.classList.add('tsBurn'); var g=(ar?ar.width:u)*1.8; add('','tsb tsGlow','left:'+(ax-g/2)+'px;top:'+(ay-g/2)+'px;width:'+g+'px;height:'+g+'px');
+    later(function(){ aceFx('tsBurn',2000); var g=(ar?ar.width:u)*1.8; add('','tsb tsGlow','left:'+(ax-g/2)+'px;top:'+(ay-g/2)+'px;width:'+g+'px;height:'+g+'px');
       [[-.2,0,0],[-.35,-.1,150],[.05,-.1,300],[-.15,-.25,450],[.2,.05,600]].forEach(function(q){ var e=add('🔥','tsb tsFire','left:'+(ax+q[0]*u*1.4-u*.25)+'px;top:'+(ay+q[1]*u*1.4-u*.25)+'px;font-size:'+(u*.5)+'px;animation-delay:'+q[2]+'ms'); }); },180);
   } else if(style==='gift'){
     var sy=Math.max(u*.5,ay-hr.height*.38), sz=u*1.15;
@@ -4244,15 +4259,15 @@ function tsFx(host,style,aceEl,withSound){
     later(function(){ var g=u*3.2; add('','tsb tsBoom tsBoomG','left:'+(ax-g/2)+'px;top:'+(ay-g/2)+'px;width:'+g+'px;height:'+g+'px');
       ['🎁','⭐','🎄','❄️','🎀','✨','🎁','⭐'].forEach(function(e,i){ var a=i/8*6.283, r=u*(1.1+(i%3)*.35); add(e,'tsb tsConf','left:'+(ax-u*.2)+'px;top:'+(ay-u*.2)+'px;font-size:'+(u*.4)+'px;--cx:'+Math.round(Math.cos(a)*r)+'px;--cy:'+Math.round(Math.sin(a)*r-u*.3)+'px;animation-delay:'+(i*20)+'ms'); });
       add('Χο-χο-χο!','tsb tsTx tsTxG','top:'+(hr.height*.1)+'px;font-size:'+Math.round(Math.max(14,u*.5))+'px;white-space:nowrap');
-      shake(); if(aceEl) aceEl.classList.add('tsBlast'); },1050);
+      shake(); aceFx('tsBlast',900); },1050);
   } else {
     add('💣','tsb tsBomb','left:'+(cx-u/2)+'px;top:'+(cy-u/2)+'px;font-size:'+u+'px;--k:'+K);
     later(function(){ var g=hr.width*1.1; add('','tsb tsBoom','left:'+(cx-g/2)+'px;top:'+(cy-g/2)+'px;width:'+g+'px;height:'+g+'px');
       add('💥','tsb tsPop','left:'+(cx-u)+'px;top:'+(cy-u)+'px;font-size:'+(u*2)+'px');
       add('BOOM!','tsb tsTx','top:'+(hr.height*.1)+'px;font-size:'+Math.round(Math.max(26,u*.9))+'px');
-      shake(); if(aceEl) aceEl.classList.add('tsBlast'); },750);
+      shake(); aceFx('tsBlast',900); },750);
   }
-  later(function(){ L.remove(); host.classList.remove('tsq'); if(aceEl) aceEl.classList.remove('tsFlat','tsBurn','tsBlast'); },style==='gift'?3200:2300);
+  later(function(){ L.remove(); host.classList.remove('tsq'); var a=A(); if(a) a.classList.remove('tsFlat','tsBurn','tsBlast'); },style==='gift'?3200:2300);
 }
 function tsakaPlay(o){ if(!o || TSIDS.indexOf(o.s)<0) return; var host=$('#table'); tsFx(host,o.s,document.querySelector('#center .card[data-id="'+o.a+'"]'),true); }
 /* called after a card is played: a trump that now wins the trick over an opponent's Ace of the led suit */
