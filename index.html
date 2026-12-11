@@ -2941,7 +2941,7 @@ function hasPlus(){
 /* the pickers list only what the player can use: the standard items and the themes he owns (the Store sells the rest) */
 function ownIds(kind,src){ return Object.keys(src).filter(function(id){ return !plusLocked(kind,id); }); }
 function plusLocked(kind,id){ if(typeof ITEMCAT==='undefined') return false; var c=catOf(kind,id); if(c==='xmas') return !seasonOn('xmas');   /* the Christmas theme exists only during the season (saved choices come back with the next one) */
-  if(PLUS_CATS[c]) return !hasPlus(); if(PAID_CATS[c]) return !themeOwned(c) && !(ACCT.user && !ACCT.themes); return false; }   /* signed in but the themes are not loaded yet: not locked (the choices must not be reset at app start or without internet) */
+  if(PLUS_CATS[c]) return !hasPlus() && !(ACCT.user && typeof ACCT.plus!=='boolean'); if(PAID_CATS[c]) return !themeOwned(c) && !(ACCT.user && !ACCT.themes); return false; }   /* signed in but the themes are not loaded yet: not locked (the choices must not be reset at app start or without internet). The same for Plus items: while the Plus status is unknown (first sign-in on this device) a Plus avatar/table must not fall back to the standard one and be saved that way */
 /* after the Plus status is known: a locked choice goes back to the standard one */
 function plusApply(){
   { var sa=store.get('pil.av'); if(sa && AVS[sa]) AV=sa; }   /* the avatar saved on the phone; at the start a football avatar was not registered yet and AV had fallen back to the crown */
