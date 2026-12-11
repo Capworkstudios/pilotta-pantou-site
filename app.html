@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Πιλόττα Παντού · Play Pilotta online</title>
+<meta name="description" content="Παίξε Πιλόττα online με φίλους ή με bots, από το κινητό ή τον browser. · Play Pilotta online with friends or bots, on your phone or in your browser.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://pilottapantou.com/app">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Πιλόττα Παντού">
+<meta property="og:title" content="Πιλόττα Παντού">
+<meta property="og:description" content="Παίξε Πιλόττα online με φίλους ή με bots, από το κινητό ή τον browser. · Play Pilotta online with friends or bots, on your phone or in your browser.">
+<meta property="og:url" content="https://pilottapantou.com/app">
+<meta property="og:image" content="https://pilottapantou.com/icon-512.png">
+<meta property="og:locale" content="el_GR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6f3;--fg:#17201a;--muted:#55645a;--line:#d5ddd6;--accent:#8a5a00;--btn:#1f6b46;--btnfg:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1511;--fg:#e8eee9;--muted:#a3b0a7;--line:#27342b;--accent:#f0b93e;--btn:#2e8a5b;--btnfg:#fff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center}
+main{width:100%;max-width:420px;padding:24px 16px;text-align:center}
+img.logo{width:96px;height:96px;border-radius:22px;display:block;margin:0 auto 12px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+p{margin:6px 0 18px;color:var(--muted)}
+.btn{display:block;width:100%;padding:15px 14px;margin:10px 0;border-radius:14px;font-size:17px;font-weight:700;text-decoration:none;text-align:center}
+.btn.p{background:var(--btn);color:var(--btnfg)}
+.btn.s{border:2px solid var(--line);color:var(--fg)}
+.lang{display:flex;gap:8px;justify-content:center;margin:0 0 18px}
+.lang a{padding:6px 12px;border:1px solid var(--line);border-radius:10px;color:var(--fg);text-decoration:none;font-size:14px}
+.lang a[aria-current=true]{border-color:var(--accent);font-weight:700}
+section[lang]{display:none}
+section[lang].on{display:block}
+.ios #playEl,.ios #playEn{display:none}
+.foot{margin-top:26px;font-size:13px}
+.foot a{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<img class="logo" src="icon-192.png" alt="">
+<div class="lang"><a href="#el" id="bEl">Ελληνικά</a><a href="#en" id="bEn">English</a></div>
+
+<section lang="el" id="el">
+<h1>Πιλόττα Παντού</h1>
+<p>Παίξε πιλόττα online με φίλους ή με bots, από το κινητό ή τον browser.</p>
+<a class="btn p" id="playEl" href="https://play.google.com/store/apps/details?id=app.pilotta.pantou&amp;referrer=utm_source%3Dinvite%26utm_medium%3Dapp">Κατέβασε την εφαρμογή</a>
+<a class="btn s" href="https://pilottapantou.com/">Παίξε από τον browser</a>
+<div class="foot"><a href="about.html#el">Τι είναι το Πιλόττα Παντού</a></div>
+</section>
+
+<section lang="en" id="en">
+<h1>Pilotta Pantou</h1>
+<p>Play Pilotta online with friends or bots, on your phone or in your browser.</p>
+<a class="btn p" id="playEn" href="https://play.google.com/store/apps/details?id=app.pilotta.pantou&amp;referrer=utm_source%3Dinvite%26utm_medium%3Dapp">Get the app</a>
+<a class="btn s" href="https://pilottapantou.com/">Play in your browser</a>
+<div class="foot"><a href="about.html#en">What is Pilotta Pantou</a></div>
+</section>
+</main>
+<script>
+(function(){
+  var h=(location.hash||'').replace('#','');
+  var lang=h==='en'||h==='el'?h:(/^el/i.test(navigator.language||'el')?'el':'en');
+  try{ if(h!=='en'&&h!=='el'){ var s=localStorage.getItem('pil.lang'); if(s==='en'||s==='el') lang=s; } }catch(e){}
+  function show(l){
+    document.documentElement.lang=l;
+    ['el','en'].forEach(function(k){
+      document.getElementById(k).classList.toggle('on',k===l);
+      document.getElementById('b'+(k==='el'?'El':'En')).setAttribute('aria-current',k===l?'true':'false');
+    });
+  }
+  show(lang);
+  window.addEventListener('hashchange',function(){ var x=(location.hash||'').replace('#',''); if(x==='el'||x==='en') show(x); });
+  if(/iPhone|iPad|iPod/i.test(navigator.userAgent||'')) document.documentElement.className='ios';
+})();
+</script>
+</body>
+</html>
