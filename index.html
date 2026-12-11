@@ -4783,7 +4783,47 @@ async function mpClientRun(code,seat,uid){
   mpClientWatch(uid);
   closeSheet(); setPage(false);
   var last={n:0,bl:0,tk:0,toast:0,round:-1,sum:0,over:null,df:[0,0,0,0]}, handled=0, myHand=[], curS=null, pubV=null, busy=false;
+  /* Lag: when two or more snapshots arrive together, the cards of the missed moves are replayed one after the other (rebuilt from the trick in progress «tk» and the previous trick «pv» of the snapshot), so nothing is skipped and the trick is not collected before it was seen. Nothing changes for the host or in what is sent. */
+  var shown=null, replaying=false;
+  function bridgeSteps(S){
+    var sh=shown; if(!sh || sh.r!==S.r || S.ov!==null) return [];
+    var cur=S.tk.map(function(x){ return x.p+':'+x.c; }), steps=[], pre=function(a,b){ return a.length<=b.length && a.every(function(x,i){ return x===b[i]; }); };
+    if(S.tn===sh.tn){
+      if(cur.length-sh.tk.length>=2 && pre(sh.tk,cur)) for(var n=sh.tk.length+1;n<cur.length;n++) steps.push({tk:cur.slice(0,n)});
+    } else if(S.tn===sh.tn+1 && S.pv && S.pv.no===S.tn && S.pv.c.length===4){
+      var pv=S.pv.c.map(function(x){ return x.p+':'+x.c; });
+      if(!pre(sh.tk,pv) || (sh.tk.length===4 && cur.length===0) ) return [];
+      for(var m=sh.tk.length+1;m<=4;m++) steps.push({tk:pv.slice(0,m)});
+      steps.push({fly:S.pv.w});
+      for(var k=1;k<cur.length;k++) steps.push({tk:cur.slice(0,k)});
+    }
+    return steps;
+  }
+  async function runSteps(steps){
+    var gap=steps.length>4 ? 170 : 330;
+    for(var i=0;i<steps.length;i++){
+      var st=steps[i];
+      if(st.fly!==undefined){
+        flyCards(st.fly); await sleep(650);
+        G.trick=[]; G.winSeat=-1; render(); last.tk=0; shown.tn++; shown.tk=[];
+      } else {
+        G.trick=st.tk.map(function(t){ var a=t.split(':'); return {p:+a[0],c:mpCard(a[1])}; }); G.active=-1; G.winSeat=-1;
+        render(); sfx('card'); last.tk=st.tk.length; shown.tk=st.tk.slice();
+      }
+      await sleep(gap);
+    }
+  }
   function sync(){
+    if(!pubV || MP.host) return;
+    if(replaying) return;
+    if(!AUTO && ANIM){
+      var S0=null; try{ S0=JSON.parse(pubV.j); }catch(e){}
+      var st=S0 ? bridgeSteps(S0) : [];
+      if(st.length){ replaying=true; runSteps(st).catch(function(){}).then(function(){ replaying=false; sync(); }); return; }
+    }
+    syncNow();
+  }
+  function syncNow(){
     if(!pubV || MP.host) return;
     var S=mpApply(pubV,myHand); curS=S; MP.lastS=S; MP.lastPubN=pubV.n;
     if(S.ov===null && S.el && !MP.pendOn && mpEligible()){ MP.pendOn=true; mpPendSet(); } else if(MP.pendOn && !S.el){ MP.pendOn=false; mpPendClear(); }
@@ -4801,6 +4841,7 @@ async function mpClientRun(code,seat,uid){
     if(S.bl.length>last.bl && !AUTO){ sfx(S.bl[S.bl.length-1].b?'bid':'pass'); }
     if(S.tk.length>last.tk && !AUTO) sfx('card');
     last.bl=S.bl.length; last.tk=S.tk.length;
+    shown={r:S.r,tn:S.tn,tk:S.tk.map(function(x){ return x.p+':'+x.c; })};
     if(S.to && S.to.n!==last.toast){ last.toast=S.to.n; toast(S.to.t,1300); }
     var mine=S.tu && S.tu[seat];
     if(!mine){
