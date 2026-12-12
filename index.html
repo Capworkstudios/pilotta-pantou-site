@@ -1172,6 +1172,10 @@ function botPick(p,hand,L){
       var sg=hand.filter(function(c){ return c.s===G.aceSig.s; });
       if(!oppT && sg.length) return minBy(sg,pStr);
     }
+    /* an opponent announced the pilotta (he played the King or the Queen of trumps) and the other one is still unplayed: it is in his hand for sure, so he can cut any suit
+       I lead. With my team's master trump in hand, take it out first (before giving a suit back to the partner or playing a side suit) */
+    if(declarer && masterT.length && [(p+1)%4,(p+3)%4].some(function(q){ return G.pilCount && G.pilCount[q]===1 && !(G.void[q] && G.void[q][tr]); })
+       && remaining(p).some(function(x){ return x.s===tr && (x.r==='K' || x.r==='Q'); })) return maxBy(masterT,tStr);
     /* I took my partner's suit with the Ace (see below): lead that suit back to him */
     if(G.aceBack && G.aceBack.p===p){
       var ab=G.aceBack; G.aceBack=null;
@@ -1370,6 +1374,14 @@ function botPick(p,hand,L){
       var atRisk=cpts(cheap,tr)+trick.reduce(function(a,x){ return a+cpts(x.c,tr); },0);
       var mw=winners.filter(function(c){ return c.s===tr && isMaster(c,p); });
       if(oppBehind && atRisk>=10 && mw.length) return mw[0];
+      /* no master trump to win with: among the winning trumps take the one that the fewest unseen trumps can still beat (the 9 over the 10 when only the Jack is out:
+         the 10 is beaten by the Jack and the Ace, the 9 only by the Jack) */
+      if(oppBehind && atRisk>=10 && !mw.length){
+        var remTr=remaining(p).filter(function(x){ return x.s===tr; });
+        var hiOut=function(c){ return remTr.filter(function(x){ return tStr(x)>tStr(c); }).length; };
+        var safer=minBy(winners.filter(function(c){ return c.s===tr && hiOut(c)<hiOut(cheap); }),function(c){ return hiOut(c)*1000+tStr(c); });
+        if(safer) return safer;
+      }
     }
     return cheap;
   }
