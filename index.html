@@ -3985,7 +3985,11 @@ function stRecord(){
   if(!LOGIN_ON || !loggedIn() || !MP.on || MP.nearby || G.over===null || MP.statDone) return;
   MP.statDone=true; ST.lastTxt='';
   var okG=MP.host ? (MP.stOK && !MP.stBad) : !!MP.el;
-  if(!okG || !ST.loaded || !MP.rt || MP.rt.length!==4 || G.round<2) return;
+  if(!okG || !ST.loaded || !MP.rt || MP.rt.length!==4 || G.round<2){
+    /* diagnostics: why this finished online game does not count (one small record in log/, no personal data) */
+    stDiag({why:'skip', host:MP.host?1:0, stOK:MP.stOK?1:0, stBad:MP.stBad?1:0, el:MP.el?1:0, loaded:ST.loaded?1:0, rt:MP.rt?MP.rt.slice():null, round:G.round});
+    return;
+  }
   var me=G.me, t=me%2, won=(G.over===t), ui=(MP.host ? MP.uids : MP.ui) || [];
   var rt=MP.rt.map(function(x,i){ return i===me ? ST.elo : (x>0 ? x : ELO0); });
   var ra=(rt[t]+rt[t+2])/2, rb=(rt[1-t]+rt[3-t])/2;
@@ -3996,8 +4000,10 @@ function stRecord(){
   ST.tr=tierOf(ST.elo,ST.tr);
   ST.wk=stPer(ST.wk,wkKey(),d,won); ST.mo=stPer(ST.mo,moKey(),d,won);
   ST.lastTxt=(d>=0?'+':'')+d+' Elo · '+TIERS[ST.tr][0]+(ST.g>1 && ST.tr>tr0 ? ' (ανέβηκες κατηγορία!)' : ST.tr<tr0 ? ' (έπεσες κατηγορία)' : '');
-  stWrite().catch(function(){});
+  stWrite().catch(function(e){ stDiag({why:'write', err:String(e&&(e.code||e.message)||e).slice(0,80)}); });
 }
+/* a small diagnostic record, kept in log/ like the round logs (they expire after 15 days) */
+function stDiag(o){ try{ o.v=1; o.ts=Date.now(); o.fl=MP.fill?1:0; o.q=MP.auto?1:0; fbLog({hands:{d:1}, diag:o}); }catch(e){} }
 function stLastHtml(){ return (LOGIN_ON && MP.on && ST.lastTxt) ? '<p><b>Κατάταξη:</b> '+esc(ST.lastTxt)+'</p>' : ''; }
 function stLine(){
   if(!ST.loaded) return '';
