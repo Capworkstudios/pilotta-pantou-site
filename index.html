@@ -5897,7 +5897,7 @@ function tr(s){
 function fix(n){
   if(n.nodeType===3){ var v=n.nodeValue; if(GR.test(v)){ var t=tr(v); if(t!==v) n.nodeValue=t; } return; }
   if(n.nodeType!==1) return;
-  if(n.tagName==='SCRIPT'||n.tagName==='STYLE') return;
+  if(n.tagName==='SCRIPT'||n.tagName==='STYLE'||n.getAttribute('translate')==='no') return;
   ['aria-label','title','placeholder'].forEach(function(a){ var v=n.getAttribute(a); if(v && GR.test(v)){ var t=tr(v); if(t!==v) n.setAttribute(a,t); } });
   for(var c=n.firstChild;c;c=c.nextSibling) fix(c);
 }
@@ -5909,7 +5909,7 @@ run();
 })();
 </script>
 
-<section id="siteStatic" aria-label="Πιλόττα Παντού" style="max-width:640px;margin:0 auto 14px;text-align:left;font:14px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+<section id="siteStatic" translate="no" aria-label="Πιλόττα Παντού" style="max-width:640px;margin:34px auto 14px;padding-top:20px;border-top:1px solid rgba(128,128,128,.4);text-align:left;opacity:.88;font:13px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
 <div lang="el">
 <h2 style="position:static!important;top:auto!important;color:inherit;font-family:inherit;font-weight:700;line-height:1.3;text-align:left;letter-spacing:0;text-shadow:none;font-size:17px;margin:0 0 6px">Πιλόττα Παντού: παίξε πιλόττα online</h2>
 <p style="margin:0 0 8px">Η Πιλόττα Παντού είναι ένα δωρεάν παιχνίδι πιλόττας, ενός από τα πιο αγαπημένα χαρτοπαίγνια της Κύπρου. Παίξε με bots όποτε θέλεις, με φίλους όπου κι αν βρίσκονται, σε γρήγορο παιχνίδι με άλλους παίκτες ή με παίκτες κοντά σου, από το κινητό ή από τον browser.</p>
