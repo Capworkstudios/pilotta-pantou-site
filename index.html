@@ -1384,6 +1384,17 @@ function botPick(p,hand,L){
         if(safer) return safer;
       }
     }
+    /* a plain suit was led and an opponent still plays after me: the cheapest winner (the Jack over a 9) is beaten by the King he holds, while the Ace, which nobody can beat, is in my hand.
+       Real game 12 Dec 2026: the Jack was played, the opponents took the trick, and then the Ace and the 10 were thrown away on their tricks (capot).
+       Take it with the master card when the trick (with it) is worth 10+ points, or when my team has no trick yet (capot danger) */
+    if(!last && led!==tr && cheap.s!==tr && !isMaster(cheap,p)){
+      var behindOpp=[(p+1)%4,(p+3)%4].filter(function(q){ return !trick.some(function(t){ return t.p===q; }); });
+      var mayCut=behindOpp.some(function(q){ return G.void[q] && G.void[q][led] && !(G.void[q][tr]); });
+      var mwp=winners.filter(function(c){ return c.s===led && isMaster(c,p); });
+      var tpts=trick.reduce(function(a,x){ return a+cpts(x.c,tr); },0);
+      var noTrickYet=!G.tlog.some(function(t){ return (t.w%2)===(p%2); });
+      if(mwp.length && behindOpp.length && !mayCut && (tpts+cpts(mwp[0],tr)>=10 || noTrickYet)) return minBy(mwp,pStr);
+    }
     return cheap;
   }
   return minBy(discardPool(p,hand,L).pool,cost);
@@ -3660,6 +3671,7 @@ function showAuth(o){
         $q('#aMsg').style.color='var(--muted)'; $q('#aMsg').textContent='Στέλνω…';
         acctFb().reset(em).then(function(){ $q('#aMsg').textContent='Σου στείλαμε email για να αλλάξεις κωδικό.'; }).catch(function(e){ $q('#aMsg').style.color='var(--red)'; $q('#aMsg').textContent=acctErr(e); });
       });
+      ['#aEm','#aUn','#aPw'].forEach(function(i){ var el=$q(i); if(el) el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.keyCode===13){ e.preventDefault(); var go=$q('#aGo'); if(go && !go.disabled) go.click(); } }); });
       $q('#aGo').addEventListener('click',function(){
         var em=$q('#aEm').value.trim(), pw=$q('#aPw').value, un=$q('#aUn')?$q('#aUn').value.trim():'', m=$q('#aMsg');
         m.style.color='var(--red)';
@@ -5055,11 +5067,30 @@ function showFriends(back,onStart){
     sh.querySelector('#fJoin').addEventListener('click',function(){ var c=(sh.querySelector('#mCode').value||'').toUpperCase().trim(); if(c.length!==4){ err('Ο κωδικός έχει 4 γράμματα.'); return; } err('Συνδέομαι…'); mpJoin(T,c,mpName(),onStart,again,err).catch(function(){ err('Δεν μπόρεσα να συνδεθώ. Έλεγξε το internet.'); }); });
   });
 }
+/* old tables: the host leaves a small index line (roomIdx/CODE = {t:creation time}); a player opening a table, at most once per 12 h per phone,
+   deletes up to 20 tables older than 3 days (the rules allow it only for old, abandoned ones). Never blocks the game; every failure is silent. */
+function roomIdxAdd(T,code){
+  try{ if(!T || T.nearby || !code) return; var r=T.set('roomIdx/'+code,{t:Date.now()}); if(r && r.catch) r.catch(function(){}); }catch(e){}
+}
+async function roomSweep(T){
+  try{
+    if(!T || T.nearby || typeof T.qry!=='function') return;
+    var now=Date.now(), last=0; try{ last=+localStorage.getItem('pil.rsw')||0; }catch(e){}
+    if(last && now-last<43200000 && now>=last) return;
+    var old=await T.qry('roomIdx','t',{e:now-73*3600000,n:20});
+    try{ localStorage.setItem('pil.rsw',String(now)); }catch(e){}
+    for(var i=0;i<old.length;i++){
+      var k=old[i] && old[i].k; if(!k || !/^[A-Z0-9]{4}$/.test(k)) continue;
+      try{ await T.remove('rooms/'+k); await T.remove('roomIdx/'+k); }catch(e){}
+    }
+  }catch(e){}
+}
 async function mpCreate(T,name,onStart,back){
   MP.T=T; MP.uid=await T.init();
   var code, ok=false;
   for(var i=0;i<8 && !ok;i++){ code=mpCode(); ok=await T.claim('rooms/'+code+'/meta',{host:MP.uid,target:151,status:'lobby',ts:Date.now()}); }
   if(!ok) throw new Error('code');
+  roomIdxAdd(T,code); roomSweep(T);
   MP.code=code; MP.host=true; MP.on=true; MP.auto=false; MP.fill=false;
   await T.claim(mpBase()+'seat0',{uid:MP.uid,name:name,av:myAv(),r:myRating(),bd:myBadgeDesc()});
   if(T.nearby){
@@ -5251,6 +5282,7 @@ async function mpQuick(T,name,onStart,back){
     var code, ok=false;
     for(var i=0;i<8 && !ok;i++){ code=mpCode(); ok=await T.claim('rooms/'+code+'/meta',{host:me,target:201,status:'lobby',ts:Date.now()}); }
     if(!ok){ busy=false; return; }
+    roomIdxAdd(T,code); roomSweep(T);
     await T.claim('rooms/'+code+'/seat0',{uid:me,name:name,av:myAv(),r:myRating(),bd:myBadgeDesc()});
     var others=L.slice(1,4), got=[];
     /* a claim succeeds only if nobody else took that player first: only those who were really taken come to my table */
@@ -5277,7 +5309,7 @@ async function mpQuick(T,name,onStart,back){
   draw();
 }
 async function mpJoin(T,code,name,onStart,back,err,autoSeat){
-  MP.T=T; MP.uid=await T.init();
+  MP.T=T; MP.uid=await T.init(); roomSweep(T);
   var meta=await T.get('rooms/'+code+'/meta');
   if(!meta){ err('Δεν βρέθηκε τραπέζι με αυτόν τον κωδικό.'); return; }
   if(meta.status!=='lobby'){ err('Το παιχνίδι έχει ήδη ξεκινήσει.'); return; }
