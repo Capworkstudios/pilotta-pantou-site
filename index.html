@@ -77,7 +77,7 @@ h1{font-family:var(--f-disp);font-size:23px;font-weight:800;margin:0;letter-spac
 .fon{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:12px;font-weight:600;opacity:.9}.fon i,.ivl i{width:8px;height:8px;border-radius:50%;background:#2ecc71;flex:none}
 #hFr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#hFr .fon{margin-left:0}
 [data-ch]{position:relative}.ub{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e53935;color:#fff;font:700 11px/18px var(--f-body);text-align:center}
-#hFr .frw{display:inline-flex;align-items:center;gap:8px}.fmsg[hidden]{display:none}.fmsg{display:inline-flex;align-items:center;gap:4px;font-size:13px}.fmsg b{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e53935;color:#fff;font:700 11px/18px var(--f-body);text-align:center}
+#hFr .frw{display:inline-flex;align-items:center;gap:8px}.frq[hidden]{display:none}.frq{width:9px;height:9px;border-radius:50%;background:#e53935;flex:none;box-shadow:0 0 0 2px color-mix(in srgb,#e53935 25%,transparent)}.fmsg[hidden]{display:none}.fmsg{display:inline-flex;align-items:center;gap:4px;font-size:13px}.fmsg b{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e53935;color:#fff;font:700 11px/18px var(--f-body);text-align:center}
 .chl{display:flex;flex-direction:column;gap:6px;height:45vh;overflow:auto;padding:6px;margin:8px 0;border-radius:12px;background:rgba(128,128,128,.1)}
 .chm{align-self:flex-start;max-width:80%;padding:6px 10px;border-radius:12px 12px 12px 4px;background:var(--surface);color:var(--ink);overflow-wrap:anywhere;box-shadow:0 1px 1px rgba(0,0,0,.12)}.chm.me{align-self:flex-end;border-radius:12px 12px 4px 12px;background:var(--accent);color:var(--accent-ink)}.chm small{display:block;font-size:10px;opacity:.65;text-align:right}
 .ivl{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:50vh;overflow:auto}.ivl .btn{display:flex;align-items:center;gap:8px;justify-content:flex-start}.ivl .btn input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--accent);pointer-events:none}.ivl .btn small{margin-left:auto;opacity:.75}
@@ -2699,6 +2699,7 @@ function onlineStart(){
       fronRefresh(); };
     UNR.mref=db.ref('users/'+me+'/cr'); UNR.mfn=function(s){ UNR.mk=s.val()||{}; Object.keys(UNR.q).forEach(unrSub); }; UNR.mref.on('value',UNR.mfn,function(){});
     FRON.ref.on('value',FRON.fn,function(){});
+    FRQ.ref=db.ref('friendReq/'+me); FRQ.fn=function(s){ FRQ.n=s.numChildren(); frqRefresh(); }; FRQ.ref.on('value',FRQ.fn,function(){});
     INV.ref=db.ref('inv/'+me);
     INV.fn=function(s){ var v=s.val(); if(v) invShow(s.key,v,s.ref); };
     INV.ref.on('child_added',INV.fn,function(){});
@@ -2709,7 +2710,7 @@ function onlineStop(){
   var RM=[]; var W=function(r){ RM.push(r.catch(function(){})); };
   if(!ONLINE.on) return Promise.resolve(); ONLINE.on=false; clearTimeout(AWAY.t); AWAY.on=false; clearInterval(ONLINE.plIv); try{ if(ONLINE.plRef){ ONLINE.plRef.onDisconnect().cancel(); W(ONLINE.plRef.remove()); } }catch(e){} ONLINE.pl=false;
   try{ var db0=window.firebase.database(); db0.ref('.info/connected').off('value',ONLINE.pconn); if(ONLINE.pres){ ONLINE.pres.onDisconnect().cancel(); W(ONLINE.pres.remove()); }
-    if(FRON.ref) FRON.ref.off('value',FRON.fn); Object.keys(FRON.subs).forEach(function(f){ FRON.subs[f].off('value'); }); FRON.subs={}; FRON.on={}; FRON.aw={}; FRON.pl={}; fronRefresh();
+    if(FRQ.ref){ FRQ.ref.off('value',FRQ.fn); FRQ.n=0; frqRefresh(); } if(FRON.ref) FRON.ref.off('value',FRON.fn); Object.keys(FRON.subs).forEach(function(f){ FRON.subs[f].off('value'); }); FRON.subs={}; FRON.on={}; FRON.aw={}; FRON.pl={}; fronRefresh();
     if(INV.ref) INV.ref.off('child_added',INV.fn); if(UNR.mref) UNR.mref.off('value',UNR.mfn); Object.keys(UNR.q).forEach(unrDrop); UNR.mk={}; unrRefresh(); }catch(e){}
   try{ var fb=window.firebase, db=fb.database(); db.ref('.info/connected').off('value',ONLINE.cconn); db.ref('.info/connected').off('value',ONLINE.wconn); if(ONLINE.wref){ ONLINE.wref.onDisconnect().cancel(); W(ONLINE.wref.remove()); } if(ONLINE.cref){ ONLINE.cref.onDisconnect().cancel(); W(ONLINE.cref.remove()); } if(ONLINE.ref) ONLINE.ref.off('value',ONLINE.val); if(ONLINE.cuRef) ONLINE.cuRef.off('value',ONLINE.cuVal); if(ONLINE.oref){ ONLINE.oref.onDisconnect().cancel(); W(ONLINE.oref.remove()); } }catch(e){}
   ONLINE.n=0; honRefresh();
@@ -2741,7 +2742,9 @@ function showOnlineList(back){
     load();
   });
 }
-var FRON={n:0,on:{},aw:{},pl:{},subs:{}}, INV={};
+var FRON={n:0,on:{},aw:{},pl:{},subs:{}}, INV={}, FRQ={n:0};
+/* red dot on the Friends button while a friend request waits (live: friendReq/ME) */
+function frqRefresh(){ var h=document.querySelector('#hFr'); if(!h) return; var d=h.querySelector('.frq'); if(d) d.hidden=!FRQ.n; var l=h.querySelector('.frl'); if(l) l.textContent=FRQ.n?'Φίλοι ('+FRQ.n+')':'Φίλοι'; }
 /* a friend's presence: 'on' if any of his devices is active, 'away' if all are idle (15 minutes without a tap), otherwise offline */
 function presState(x){
   if(x===true) return 'on'; if(x==='away') return 'away';
@@ -2872,7 +2875,7 @@ function homeHTML(inGame,canResume){
    +'<div class="stack">'
    +(r?'<button class="btn primary big" id="hResume" type="button">'+(inGame?'Συνέχεια παιχνιδιού':'Συνέχεια ('+G.scores[US()]+' – '+G.scores[1-US()]+')')+'</button>':'')
    +'<button class="btn'+(r?'':' primary')+' big" id="hNew" type="button">Νέο παιχνίδι'+(r?'':'<span class="hsub">4 παίκτες · 32 φύλλα</span>')+'</button>'
-   +(LOGIN_ON&&loggedIn()?'<div class="row2"><button class="btn big" id="hFr" type="button" style="flex:1"><span class="frw">'+ico(ICF)+'<span class="frl">Φίλοι</span><span class="fmsg"'+(UNR.t?'':' hidden')+'>💬<b>'+UNR.t+'</b></span></span><span class="fon"'+(FRON.n?'':' hidden')+'><i></i><b>'+FRON.n+'</b> online</span></button><button class="btn big" id="hLb" type="button" style="flex:1">'+ico(ICL)+'<span>Κατάταξη</span></button></div>':'')
+   +(LOGIN_ON&&loggedIn()?'<div class="row2"><button class="btn big" id="hFr" type="button" style="flex:1"><span class="frw">'+ico(ICF)+'<span class="frl">Φίλοι</span><i class="frq"'+(FRQ.n?'':' hidden')+'></i><span class="fmsg"'+(UNR.t?'':' hidden')+'>💬<b>'+UNR.t+'</b></span></span><span class="fon"'+(FRON.n?'':' hidden')+'><i></i><b>'+FRON.n+'</b> online</span></button><button class="btn big" id="hLb" type="button" style="flex:1">'+ico(ICL)+'<span>Κατάταξη</span></button></div>':'')
    +'<div class="hrow3"><button class="btn" id="hRules" type="button">'+ico(ICR)+'<span>Κανόνες</span></button><button class="btn" id="hTut" type="button">'+ico(ICP)+'<span>Πώς παίζεται</span></button><button class="btn" id="hQg" type="button">'+ico(ICT)+'<span>Ξενάγηση</span></button></div></div>';
 }
 /* main menu: new game, tutorial, rules, settings (and a resume button when a game is saved or running) */
@@ -2902,7 +2905,7 @@ function showHome(inGame,canResume,onResume,onNew){
     sh.querySelector('#hQg').addEventListener('click',function(){ showGuide(0,again); });
     sh.querySelector('#hRules').addEventListener('click',function(){ showRules(again,'Πίσω'); });
     var ha=sh.querySelector('#hAcct'); if(ha) ha.addEventListener('click',function(){ if(loggedIn()) showProfile(again); else showAuth({back:again,done:again}); });
-    var hf=sh.querySelector('#hFr'); if(hf){ hf.addEventListener('click',function(){ showFr(again); }); frCount().then(function(n){ var l=hf.querySelector('.frl'); if(n>0 && l) l.textContent='Φίλοι ('+n+')'; }).catch(function(){}); }
+    var hf=sh.querySelector('#hFr'); if(hf){ hf.addEventListener('click',function(){ showFr(again); }); frqRefresh(); }
     var hl=sh.querySelector('#hLb'); if(hl) hl.addEventListener('click',function(){ if(LB_OPEN) showLb(again); else showSoon('Κατάταξη','Έρχεται σύντομα.',again); });
     sh.querySelector('#hPlus').addEventListener('click',function(){ plusBtn(again); });
     sh.querySelector('#hSet').addEventListener('click',function(){ showSettings(again); });
