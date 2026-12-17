@@ -2220,7 +2220,11 @@ async function playTricks(){
       } else rv.hidden=true;
     }
     if(t===3){ rv.hidden=true; G.recalc=false; }
-    if(t>=3 && !G.forfeit && canClaim(leader)){ await claimRest(t,leader); break; }
+    if(t>=3 && !G.forfeit && canClaim(leader)){
+      /* diagnostics: the cards of everybody at the moment the round is cut («takes all the rest»), one small anonymous record in log/ (deleted with the other logs after 15 days) */
+      try{ if(!AUTO) fbLog({hands:{d:1}, diag:{v:1, ts:Date.now(), why:'claim', t:t, lead:leader, trump:G.trump, me:G.me, mp:(typeof MP!=='undefined' && MP.on)?1:0, h:G.hands.map(function(h){ return h.map(cid); })}}); }catch(e){}
+      await claimRest(t,leader); break;
+    }
     if(t>=3 && !G.forfeit && bidLost()){ await endEarly(); break; }
     render();
     for(var i=0;i<4;i++){
