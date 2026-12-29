@@ -323,15 +323,15 @@ body.vcTop .ov{padding-top:var(--vch,56px)}
 .hand button.card{font-family:var(--f-body)}
 .hand .card.ok{cursor:pointer;box-shadow:0 0 0 2px var(--accent);transform:translateY(-6px);transition:transform .12s}
 .card .rs{display:none}
-.cl-new :is(.hand,.center,.hfan) .card .rk{font-size:.86em}
-.cl-new :is(.hand,.center,.hfan) .card .rk.r10{font-size:.66em;letter-spacing:-.08em;padding-top:.3em}
-.cl-new :is(.hand,.center,.hfan) .card .rk{display:flex;flex-direction:column;align-items:center;line-height:1}
-.cl-new :is(.hand,.center,.hfan) .card .rs{display:block;margin-top:.1em;font-size:calc(var(--cw)*.14);line-height:1}
+.cl-new :is(.hand,.center,.hfan) .card .rk,.cl-new .card:is(.cutc,.flyc) .rk{font-size:.86em}
+.cl-new :is(.hand,.center,.hfan) .card .rk.r10,.cl-new .card:is(.cutc,.flyc) .rk.r10{font-size:.66em;letter-spacing:-.08em;padding-top:.3em}
+.cl-new :is(.hand,.center,.hfan) .card .rk,.cl-new .card:is(.cutc,.flyc) .rk{display:flex;flex-direction:column;align-items:center;line-height:1}
+.cl-new :is(.hand,.center,.hfan) .card .rs,.cl-new .card:is(.cutc,.flyc) .rs{display:block;margin-top:.1em;font-size:calc(var(--cw)*.14);line-height:1}
 .card .pips{display:none}
-.cl-new :is(.hand,.center,.hfan) .card .pips{display:block;position:absolute;inset:0;pointer-events:none}
-.cl-new :is(.hand,.center,.hfan) .card .pips i{position:absolute;font-style:normal;font-size:calc(var(--cw)*.18);line-height:1;transform:translate(-50%,-50%)}
-.cl-new :is(.hand,.center,.hfan) .card .pips i.fl{transform:translate(-50%,-50%) rotate(180deg)}
-.cl-new :is(.hand,.center,.hfan) .card:has(.pips) .st{display:none}
+.cl-new :is(.hand,.center,.hfan) .card .pips,.cl-new .card:is(.cutc,.flyc) .pips{display:block;position:absolute;inset:0;pointer-events:none}
+.cl-new :is(.hand,.center,.hfan) .card .pips i,.cl-new .card:is(.cutc,.flyc) .pips i{position:absolute;font-style:normal;font-size:calc(var(--cw)*.18);line-height:1;transform:translate(-50%,-50%)}
+.cl-new :is(.hand,.center,.hfan) .card .pips i.fl,.cl-new .card:is(.cutc,.flyc) .pips i.fl{transform:translate(-50%,-50%) rotate(180deg)}
+.cl-new :is(.hand,.center,.hfan) .card:has(.pips) .st,.cl-new .card:is(.cutc,.flyc):has(.pips) .st{display:none}
 .hand .card.no{opacity:.42}
 .cl-new .hand .card.no{opacity:1;filter:brightness(.62) saturate(.6)}
 .hand .card{position:relative}
@@ -1575,7 +1575,7 @@ function flyCards(w){
     if(me){ var tb=document.querySelector('.table').getBoundingClientRect(); tx=tb.left+tb.width/2; ty=tb.bottom-6-23; }
     cards.forEach(function(c){
       var r=c.getBoundingClientRect(), cl=c.cloneNode(true);
-      cl.className='card flyc'; cl.style.left=r.left+'px'; cl.style.top=r.top+'px'; cl.style.width=r.width+'px'; cl.style.height=r.height+'px';
+      cl.className='card flyc'; cl.style.left=r.left+'px'; cl.style.top=r.top+'px'; cl.style.width=r.width+'px'; cl.style.height=r.height+'px'; cl.style.setProperty('--cw',r.width+'px');
       document.body.appendChild(cl); made.push({cl:cl,dx:tx-(r.left+r.width/2),dy:ty-(r.top+r.height/2)}); c.style.visibility='hidden';
     });
     requestAnimationFrame(function(){ requestAnimationFrame(function(){
@@ -1591,7 +1591,7 @@ function cutAnim(cut){
     try{
       var ce=$('#center'); if(!ce){ done(); return; } var cr=ce.getBoundingClientRect();
       var w=Math.min(44,innerWidth*.115), h=w*1.4, x0=cr.left+cr.width/2-w/2, y0=cr.top+cr.height/2-h/2, made=[], T=function(ms){ return ms*SPEED; };
-      var mk=function(html,dx,dy){ var d=document.createElement('div'); d.innerHTML=html; var e=d.firstChild; e.classList.add('cutc'); e.style.left=(x0+dx)+'px'; e.style.top=(y0+dy)+'px'; e.style.width=w+'px'; e.style.height=h+'px'; e.style.fontSize=(w*.34)+'px'; document.body.appendChild(e); made.push(e); return e; };
+      var mk=function(html,dx,dy){ var d=document.createElement('div'); d.innerHTML=html; var e=d.firstChild; e.classList.add('cutc'); e.style.left=(x0+dx)+'px'; e.style.top=(y0+dy)+'px'; e.style.width=w+'px'; e.style.height=h+'px'; e.style.fontSize=(w*.34)+'px'; e.style.setProperty('--cw',w+'px'); document.body.appendChild(e); made.push(e); return e; };
       var low=[], top=[];
       for(var i=0;i<4;i++) low.push(mk('<div class="card flyb"></div>',-i,-i));
       for(var j=0;j<3;j++) top.push(mk('<div class="card flyb"></div>',-4-j,-4-j));
@@ -4113,7 +4113,7 @@ function showChat(f,name,back){
         var L=sh.querySelector('#chL'); if(!L || !L.isConnected){ stop(); return; }
         var m=[]; s.forEach(function(c){ m.push(c.val()); });
         var last=m.reduce(function(a,x){ return Math.max(a,+x.ts||0); },0); if(last>(+(UNR.mk[f]||0))) window.firebase.database().ref('users/'+me+'/cr/'+f).set(Math.min(last,Date.now()+30000)).catch(function(){});
-        L.innerHTML=m.length ? m.map(function(x){ var d=new Date(x.ts||0); return '<div class="chm'+(x.f===me?' me':'')+'">'+esc(pfChat(x.t||''))+'<small>'+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</small></div>'; }).join('')
+        L.innerHTML=m.length ? m.map(function(x){ var d=new Date(x.ts||0); return '<div class="chm'+(x.f===me?' me':'')+'">'+esc(pfChat(x.t||''))+'<small>'+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</small></div>'; }).join('')
           : '<p class="hint">Δεν υπάρχουν μηνύματα ακόμα. Γράψε το πρώτο!</p>';
         L.scrollTop=L.scrollHeight;
       };
