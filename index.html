@@ -79,7 +79,7 @@ h1{font-family:var(--f-disp);font-size:23px;font-weight:800;margin:0;letter-spac
 [data-ch]{position:relative}.ub{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e53935;color:#fff;font:700 11px/18px var(--f-body);text-align:center}
 #hFr .frw{display:inline-flex;align-items:center;gap:8px}.frq[hidden]{display:none}.frq{width:9px;height:9px;border-radius:50%;background:#e53935;flex:none;box-shadow:0 0 0 2px color-mix(in srgb,#e53935 25%,transparent)}.fmsg[hidden]{display:none}.fmsg{display:inline-flex;align-items:center;gap:4px;font-size:13px}.fmsg b{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e53935;color:#fff;font:700 11px/18px var(--f-body);text-align:center}
 .chl{display:flex;flex-direction:column;gap:6px;height:45vh;overflow:auto;padding:6px;margin:8px 0;border-radius:12px;background:rgba(128,128,128,.1)}
-.chm{align-self:flex-start;max-width:80%;padding:6px 10px;border-radius:12px 12px 12px 4px;background:var(--surface);color:var(--ink);overflow-wrap:anywhere;box-shadow:0 1px 1px rgba(0,0,0,.12)}.chm.me{align-self:flex-end;border-radius:12px 12px 4px 12px;background:var(--accent);color:var(--accent-ink)}.chm small{display:block;font-size:10px;opacity:.65;text-align:right}
+.chm{align-self:flex-start;max-width:80%;padding:6px 10px;border-radius:12px 12px 12px 4px;background:rgba(128,128,128,.3);border:1px solid rgba(128,128,128,.4);color:var(--ink);overflow-wrap:anywhere;box-shadow:0 1px 1px rgba(0,0,0,.12)}.chm.me{align-self:flex-end;border-radius:12px 12px 4px 12px;background:var(--accent);border-color:transparent;color:var(--accent-ink)}.chm small{display:block;font-size:10px;opacity:.65;text-align:right}
 .ivl{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:50vh;overflow:auto}.ivl .btn{display:flex;align-items:center;gap:8px;justify-content:flex-start}.ivl .btn input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--accent);pointer-events:none}.ivl .btn small{margin-left:auto;opacity:.75}
 .hon i{width:8px;height:8px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 3px rgba(46,204,113,.25);animation:honp 2s ease-in-out infinite}
 @keyframes honp{50%{box-shadow:0 0 0 5px rgba(46,204,113,.08)}}
@@ -1972,7 +1972,7 @@ function logRound(S){
       pil:G.pil.slice(), tricks:G.tlog,
       result:{made:S.made,capo:S.capo,anapodo:S.anapodo,raw:S.raw,tot:S.tot,declTot:S.declTot,pilPts:S.pil,need:S.need,bidTeam:S.b}
     };
-    rec.mp=MP.on?1:0; rec.ctl=MP.on?MP.ctl.map(function(c){ return c==='bot'?0:1; }):[1,0,0,0].map(function(x,i){ return i===G.me?1:0; }); rec.ann=(G.ann||[]).slice();
+    rec.mp=MP.on?1:0; rec.app=IS_APP?1:0; rec.ctl=MP.on?MP.ctl.map(function(c){ return c==='bot'?0:1; }):[1,0,0,0].map(function(x,i){ return i===G.me?1:0; }); rec.ann=(G.ann||[]).slice();
     if(DB) DB.collection('rounds').add(rec).catch(function(){}); else fbLog(rec);
   }catch(e){}
 }

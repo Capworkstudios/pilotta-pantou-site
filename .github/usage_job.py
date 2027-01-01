@@ -20,6 +20,10 @@ for b in sorted(int(k) for k in (db.reference('log').get(shallow=True) or {})):
             continue
         humans = sum(1 for c in (rec.get('ctl') or []) if c) if rec.get('mp') else 0
         key = 'online, %d real players' % humans if rec.get('mp') else 'offline against bots'
+        if 'app' in rec:
+            key += ' (app)' if rec.get('app') else ' (web)'
+        else:
+            key += ' (before the app/web flag)'
         r = rows.setdefault(key, [0, 0, 0])
         r[0] += 1
         if int(rec.get('round') or 0) == 1:
